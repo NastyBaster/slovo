@@ -29,6 +29,20 @@ class RenderTest {
         .toSet()
 
     @Test
+    fun gameScreenWithATrail() {
+        paparazzi.snapshot(name = "game-screen-trail") {
+            SlovoTheme {
+                GameScreen(
+                    level = level,
+                    dictionary = dictionary,
+                    initialWords = listOf("КАРТА", "ЛІТАК"),
+                    initialSelection = listOf(0, 2, 3, 5),
+                )
+            }
+        }
+    }
+
+    @Test
     fun gameScreenWithTwoWordsPlaced() {
         paparazzi.snapshot(name = "game-screen") {
             SlovoTheme {

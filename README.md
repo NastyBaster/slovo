@@ -70,6 +70,8 @@ below are printed by that test, so they cannot drift away from what ships.
 | letter in a filled square | 10.65 : 1 | 4.5 |
 | filled square against an empty one | 8.46 : 1 | 3.0 |
 | empty square against the page | 1.34 : 1 | 1.2 |
+| trail against the page | 11.85 : 1 | 3.0 |
+| trail over a wheel key | 3.67 : 1 | 3.0 |
 | title and letters | 17.61 : 1 | 4.5 |
 | progress line and the word being spelled | 11.85 : 1 | 4.5 |
 | message line | 10.66 : 1 | 4.5 |
@@ -78,6 +80,10 @@ below are printed by that test, so they cannot drift away from what ships.
 One row is deliberately under 3:1. An empty square is not a control, so it does not need to stand
 off the page; it needs to be quiet and still visible, and to be told apart from a filled square,
 which it is at 8.46:1. Everything a player reads or presses is at or above the 4.5:1 and 3:1 marks.
+
+The wheel takes whatever is left after the board keeps a floor of 27dp under each of its cells, up
+to the full width of the screen, so a taller phone gets a bigger wheel rather than a bigger gap.
+While a word is being traced, a line runs through the letters already picked and on to the finger.
 
 `RenderTest` renders the real screen with Paparazzi into
 `app/build/reports/paparazzi/debug/images/`, which is how the layout gets looked at without a

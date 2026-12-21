@@ -2,6 +2,7 @@ package ua.slovo.ui
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.detectDragGestures
@@ -29,6 +30,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -57,6 +59,7 @@ private enum class Tone { NEUTRAL, GOOD, BAD }
  * comes from [Palette], which `ContrastTest` measures.
  *
  * @param initialWords words to have already found, for previews and renders. Empty in the app.
+ * @param initialSelection letters to have already picked, for previews and renders.
  */
 @Composable
 fun GameScreen(
@@ -64,6 +67,7 @@ fun GameScreen(
     dictionary: Set<String>,
     modifier: Modifier = Modifier,
     initialWords: List<String> = emptyList(),
+    initialSelection: List<Int> = emptyList(),
 ) {
     val session = remember(level, dictionary) {
         GameSession(level, dictionary).also { session -> initialWords.forEach { session.play(it) } }
@@ -74,7 +78,9 @@ fun GameScreen(
     var message by remember(level) { mutableStateOf("Проведи пальцем по літерах") }
     var tone by remember(level) { mutableStateOf(Tone.NEUTRAL) }
     var finished by remember(level) { mutableStateOf(session.isComplete) }
-    val selection = remember(level) { mutableStateListOf<Int>() }
+    val selection = remember(level) {
+        mutableStateListOf<Int>().also { it.addAll(initialSelection) }
+    }
     val shake = remember(level) { Animatable(0f) }
     val scope = rememberCoroutineScope()
 
@@ -116,74 +122,86 @@ fun GameScreen(
         }
     }
 
-    Column(
+    BoxWithConstraints(
         modifier = modifier
             .fillMaxSize()
-            .background(Color(Palette.Background))
-            .padding(horizontal = 16.dp, vertical = 12.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
+            .background(Color(Palette.Background)),
     ) {
-        Header(
-            title = level.title,
-            found = found.size,
-            total = session.boardWordCount,
-            bonus = bonus.size,
-            finished = finished,
-        )
-        BoardView(
-            level = level,
-            board = board,
-            found = found,
+        // The header, the line showing the word being spelled, the feedback line and the padding
+        // take a fixed amount. The board keeps a floor under its cells, and the wheel takes what
+        // is left, up to the width of the screen: on a tall phone that is the full width, on a
+        // short one the board keeps its letters readable and the wheel gives way.
+        val chrome = 54.dp + 36.dp + 46.dp + 24.dp
+        val boardFloor = (level.rows * 27).dp
+        val wheelSize = (maxHeight - chrome - boardFloor)
+            .coerceAtLeast(140.dp)
+            .coerceAtMost(maxWidth - 32.dp)
+
+        Column(
             modifier = Modifier
-                .fillMaxWidth()
-                .weight(1f)
-                .padding(vertical = 8.dp),
-        )
-        Text(
-            text = selection.joinToString("") { level.letters[it] },
-            fontSize = 26.sp,
-            fontWeight = FontWeight.Bold,
-            color = Color(Palette.Accent),
-            textAlign = TextAlign.Center,
-            modifier = Modifier.height(34.dp),
-        )
-        LetterWheel(
-            letters = level.letters,
-            selection = selection,
-            shake = shake.value,
-            onSelect = { index ->
-                selection.clear()
-                selection.add(index)
-            },
-            onExtend = { index ->
-                val path = Swipe.extend(selection.toList(), index)
-                if (path != selection.toList()) {
+                .fillMaxSize()
+                .padding(horizontal = 16.dp, vertical = 12.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Header(
+                title = level.title,
+                found = found.size,
+                total = session.boardWordCount,
+                bonus = bonus.size,
+                finished = finished,
+            )
+            BoardView(
+                level = level,
+                board = board,
+                found = found,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f)
+                    .padding(vertical = 6.dp),
+            )
+            Text(
+                text = selection.joinToString("") { level.letters[it] },
+                fontSize = 26.sp,
+                fontWeight = FontWeight.Bold,
+                color = Color(Palette.Accent),
+                textAlign = TextAlign.Center,
+                modifier = Modifier.height(36.dp),
+            )
+            LetterWheel(
+                letters = level.letters,
+                selection = selection,
+                shake = shake.value,
+                onSelect = { index ->
                     selection.clear()
-                    selection.addAll(path)
-                }
-            },
-            onRelease = { submit() },
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(268.dp)
-                .padding(top = 8.dp),
-        )
-        Text(
-            text = message,
-            fontSize = 15.sp,
-            fontWeight = FontWeight.Medium,
-            color = Color(
-                when (tone) {
-                    Tone.GOOD -> Palette.Accent
-                    Tone.BAD -> Palette.Warning
-                    Tone.NEUTRAL -> Palette.Muted
+                    selection.add(index)
                 },
-            ),
-            textAlign = TextAlign.Center,
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(top = 12.dp),
-        )
+                onExtend = { index ->
+                    val path = Swipe.extend(selection.toList(), index)
+                    if (path != selection.toList()) {
+                        selection.clear()
+                        selection.addAll(path)
+                    }
+                },
+                onRelease = { submit() },
+                modifier = Modifier.size(wheelSize),
+            )
+            Text(
+                text = message,
+                fontSize = 15.sp,
+                fontWeight = FontWeight.Medium,
+                color = Color(
+                    when (tone) {
+                        Tone.GOOD -> Palette.Accent
+                        Tone.BAD -> Palette.Warning
+                        Tone.NEUTRAL -> Palette.Muted
+                    },
+                ),
+                textAlign = TextAlign.Center,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 12.dp),
+            )
+        }
     }
 }
 
@@ -262,6 +280,9 @@ private fun BoardView(level: Level, board: Board, found: List<String>, modifier:
  * The wheel of letters. Drag across the letters to spell a word; lifting the finger submits it.
  * The whole gesture is local: the wheel reports which letter index the finger is over, and the
  * screen decides what the word means.
+ *
+ * A line is drawn through the letters already picked, and on to the finger, so the path being
+ * traced is visible. It disappears with the word: on submit, on cancel, and when the finger lifts.
  */
 @Composable
 private fun LetterWheel(
@@ -286,6 +307,7 @@ private fun LetterWheel(
                 )
             }
         }
+        var finger by remember { mutableStateOf<Offset?>(null) }
         Box(
             modifier = Modifier
                 .size(diameter)
@@ -311,13 +333,51 @@ private fun LetterWheel(
                         return if (bestDistance <= keyPx) best else null
                     }
                     detectDragGestures(
-                        onDragStart = { position -> letterAt(position)?.let(onSelect) },
-                        onDrag = { change, _ -> letterAt(change.position)?.let(onExtend) },
-                        onDragEnd = { onRelease() },
-                        onDragCancel = { onRelease() },
+                        onDragStart = { position ->
+                            finger = position
+                            letterAt(position)?.let(onSelect)
+                        },
+                        onDrag = { change, _ ->
+                            finger = change.position
+                            letterAt(change.position)?.let(onExtend)
+                        },
+                        onDragEnd = {
+                            finger = null
+                            onRelease()
+                        },
+                        onDragCancel = {
+                            finger = null
+                            onRelease()
+                        },
                     )
                 },
         ) {
+            Canvas(modifier = Modifier.matchParentSize()) {
+                if (selection.isEmpty()) return@Canvas
+                val points = selection.map { index ->
+                    Offset(centers[index].x.dp.toPx(), centers[index].y.dp.toPx())
+                }
+                val stroke = 9.dp.toPx()
+                val trail = Color(Palette.Trail)
+                for (index in 0 until points.size - 1) {
+                    drawLine(
+                        color = trail,
+                        start = points[index],
+                        end = points[index + 1],
+                        strokeWidth = stroke,
+                        cap = StrokeCap.Round,
+                    )
+                }
+                finger?.let { position ->
+                    drawLine(
+                        color = trail,
+                        start = points.last(),
+                        end = position,
+                        strokeWidth = stroke,
+                        cap = StrokeCap.Round,
+                    )
+                }
+            }
             for (index in letters.indices) {
                 val center = centers[index]
                 val chosen = index in selection

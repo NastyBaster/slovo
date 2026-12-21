@@ -28,6 +28,9 @@ object Palette {
     const val CellPlaced: Long = 0xFFF2C230
     const val OnCellPlaced: Long = 0xFF14181C
 
+    /** The line drawn through the letters already picked. */
+    const val Trail: Long = 0xFF9FD2FF
+
     /** Text. */
     const val OnBackground: Long = 0xFFF4F7FA
     const val Accent: Long = 0xFF9FD2FF
@@ -55,6 +58,8 @@ val contrastPairs = listOf(
     ContrastPair("letter in a filled square", Palette.OnCellPlaced, Palette.CellPlaced, 4.5),
     ContrastPair("filled square against an empty one", Palette.CellPlaced, Palette.CellEmpty, 3.0),
     ContrastPair("empty square against the page", Palette.CellEmpty, Palette.Background, 1.2),
+    ContrastPair("trail against the page", Palette.Trail, Palette.Background, 3.0),
+    ContrastPair("trail over a wheel key", Palette.Trail, Palette.Key, 3.0),
     ContrastPair("title and letters", Palette.OnBackground, Palette.Background, 4.5),
     ContrastPair("progress and the current word", Palette.Accent, Palette.Background, 4.5),
     ContrastPair("message line", Palette.Muted, Palette.Background, 4.5),
