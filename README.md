@@ -15,9 +15,10 @@ Level 1 («Тарілка», the wheel of Т А Р І Л К А) is playable from
 on the board under the anchor ТАРІЛКА (КАРТА, ЛІТАК, ЛІКАР, РІКА, КІТ, РАК, ЛАК) and two more
 count as bonuses (КІЛ, АКТ).
 
-Every word in the game is Ukrainian. The first version was not: it shipped СОКОЛ and ОСЕЛ, which
-are Russian, and a few more in the word list. That is why the word list now has a blocklist and a
-test behind it, described under "The word list".
+Every word on the board is Ukrainian now. Getting there took three rounds and three misses,
+described under "The word list": the word list is written by hand, and hand-checking it did not
+converge. It needs to be sourced from a Ukrainian dictionary before this game is worth more
+levels.
 
 Deliberately missing, in the order they would be worth adding:
 
@@ -74,15 +75,15 @@ Here is level 1 with two of its eight words left in, to show the shape:
 ```json
 {
   "id": 1,
-  "title": "Колесо",
-  "letters": ["К", "О", "Л", "Е", "С", "О"],
+  "title": "Тарілка",
+  "letters": ["Т", "А", "Р", "І", "Л", "К", "А"],
   "rows": 7,
   "columns": 8,
   "words": [
-    { "word": "КОЛЕСО", "row": 2, "column": 2, "direction": "ACROSS" },
-    { "word": "СОКОЛ", "row": 0, "column": 2, "direction": "DOWN" }
+    { "word": "ТАРІЛКА", "row": 3, "column": 0, "direction": "ACROSS" },
+    { "word": "КАРТА", "row": 0, "column": 0, "direction": "DOWN" }
   ],
-  "bonusWords": ["КОЛОС", "КОСО"]
+  "bonusWords": ["КІЛ", "АКТ"]
 }
 ```
 
@@ -107,9 +108,25 @@ Saved as `tools/level-002.spec.json`:
 {
   "id": 2,
   "title": "Колесо",
-  "letters": ["К", "О", "Л", "Е", "С", "О"],
-  "words": ["КОЛЕСО", "СЕЛО", "КОЛО", "ОКО", "СОК"],
-  "bonusWords": ["ЛОСК", "КОЛОС", "КОСО"]
+  "letters": [
+    "К",
+    "О",
+    "Л",
+    "Е",
+    "С",
+    "О"
+  ],
+  "words": [
+    "КОЛЕСО",
+    "СЕЛО",
+    "КОЛО",
+    "ОКО",
+    "КОЛОС"
+  ],
+  "bonusWords": [
+    "ЛОСК",
+    "КОСО"
+  ]
 }
 ```
 
@@ -132,43 +149,42 @@ Which writes, exactly:
     "С",
     "О"
   ],
-  "rows": 4,
+  "rows": 5,
   "columns": 6,
   "words": [
     {
       "word": "КОЛЕСО",
-      "row": 1,
+      "row": 0,
       "column": 0,
       "direction": "ACROSS"
     },
     {
-      "word": "СЕЛО",
+      "word": "КОЛОС",
       "row": 0,
-      "column": 3,
+      "column": 0,
+      "direction": "DOWN"
+    },
+    {
+      "word": "СЕЛО",
+      "row": 4,
+      "column": 0,
+      "direction": "ACROSS"
+    },
+    {
+      "word": "ОКО",
+      "row": 0,
+      "column": 5,
       "direction": "DOWN"
     },
     {
       "word": "КОЛО",
-      "row": 0,
-      "column": 1,
-      "direction": "DOWN"
-    },
-    {
-      "word": "ОКО",
-      "row": 3,
-      "column": 1,
+      "row": 2,
+      "column": 2,
       "direction": "ACROSS"
-    },
-    {
-      "word": "СОК",
-      "row": 0,
-      "column": 5,
-      "direction": "DOWN"
     }
   ],
   "bonusWords": [
     "ЛОСК",
-    "КОЛОС",
     "КОСО"
   ]
 }
@@ -178,27 +194,35 @@ Then open it: `GameAssets.level(context, 2)`. Nothing in the UI is level-specifi
 
 ## The word list
 
-`app/src/main/assets/words/uk.txt` holds 380 common Ukrainian words, all upper case, one per line,
+`app/src/main/assets/words/uk.txt` holds 379 common Ukrainian words, all upper case, one per line,
 `#` for comments. It is a starter list, big enough for one level and honest about it: the game
 accepts a word as a bonus only if it is in this file.
 
-### It is hand-written, and that is the problem
+### Three rounds, three misses
 
-The first version of this list had Russian words in it. СОКОЛ and ОСЕЛ were on the first level;
-СТАКАН, ТЕСТО, ЧЕСНОК and ОГОРОД sat in the list waiting their turn. They look like Ukrainian
-until someone reads them, which is exactly the failure mode of a list written by hand rather than
-taken from a dictionary.
+This list is written by hand, and that is exactly why it had Russian words in it.
 
-Two things now stand in the way of a repeat:
+1. The first level shipped СОКОЛ and ОСЕЛ. Ukrainian is сокіл and віслюк. Anton found them.
+2. A pass over the whole list found four more: СТАКАН, ТЕСТО, ЧЕСНОК, ОГОРОД.
+3. That same pass looked straight at СОК and called it correct Ukrainian, alongside КОЛЕСО, СЕЛО
+   and ЛОСК. It is not: Ukrainian is сік. Anton found that one too.
 
-- `tools/russian-forms.txt` lists Russian forms that must never reach the game, with a note on the
-  words that are left out of it because Ukrainian uses them too (КОЛЕСО, СЕЛО, СОК, ЛОСК, and
-  ГОРОД, which in Ukrainian is a vegetable garden).
+Three rounds, and the last miss was a word a careful reader had already checked and defended. A
+hand audit of a word list does not converge, because the person checking is the person who wrote
+it. So the answer is not another careful pass. The answer is to take the list from a dictionary,
+which is the next section.
+
+Two things do stand in the way of a repeat in the meantime:
+
+- `tools/russian-forms.txt` lists the Russian forms that must never reach the game, СОКОЛ, ОСЕЛ
+  and СОК among them, and records the lookalikes deliberately left out because Ukrainian uses them
+  too: КОЛЕСО, СЕЛО, ЛОСК, and ГОРОД, which in Ukrainian is a vegetable garden.
 - `WordsTest` fails if any word in the list, or on a level, is on that blocklist. The generator
   refuses a spec containing one, and refuses a spec containing a word that is not in the list at
   all, so a level cannot be built out of words the game would reject.
 
-That is a net, not a dictionary. It only catches forms somebody already noticed.
+Both are nets, and a net is only as good as what somebody already noticed. Treat them as a
+backstop until the list comes from a dictionary, not as the check itself.
 
 ### What the real fix is
 

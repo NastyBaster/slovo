@@ -6,10 +6,16 @@
 # a level spec, the word list test fails and the generator refuses the spec.
 #
 # Deliberately NOT in this list, because they are correct Ukrainian too and
-# Russian spells them the same: КОЛЕСО, СЕЛО, СОК, ЛОСК, ВОДА, НЕБО, МОРЕ,
-# ПОЛЕ, ГОРА, ЛИСТ, ДЕРЕВО, ТРАВА, ЯГОДА, ГРУША, КНИГА, ШКОЛА, ДИВАН, РИБА,
-# СТІЛ, СІЛЬ, ХЛІБ, СНІГ, ЛІС, ВІТЕР, РІКА. Also not listed: ГОРОД, which is
-# the Ukrainian word for a vegetable garden.
+# Russian spells them the same: КОЛЕСО, СЕЛО, ЛОСК, ВОДА, НЕБО, МОРЕ, ПОЛЕ,
+# ГОРА, ЛИСТ, ДЕРЕВО, ТРАВА, ЯГОДА, ГРУША, КНИГА, ШКОЛА, ДИВАН, РИБА, СТІЛ,
+# СІЛЬ, ХЛІБ, СНІГ, ЛІС, ВІТЕР, РІКА. Also not listed: ГОРОД, which is the
+# Ukrainian word for a vegetable garden.
+#
+# Three words were removed from the game only after a person who speaks
+# Ukrainian read them, not because anything here caught them: СОКОЛ, ОСЕЛ and
+# СОК. This file is a net, not a dictionary, and the miss on СОК is the clearest
+# example: it was checked by hand, called correct Ukrainian, and was still
+# Russian. Ukrainian is сік.
 #
 # One word per line, upper case, no punctuation. Short comments are welcome.
 АКТИВНОСТЬ
@@ -67,6 +73,7 @@
 СЕМЬЯ
 СНЕГ
 СОКОЛ
+СОК
 СОЛНЦЕ
 СОЛЬ
 СПАСИБО
