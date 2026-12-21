@@ -1,0 +1,68 @@
+{
+  "id": 1,
+  "title": "Колесо",
+  "letters": [
+    "К",
+    "О",
+    "Л",
+    "Е",
+    "С",
+    "О"
+  ],
+  "rows": 7,
+  "columns": 8,
+  "words": [
+    {
+      "word": "КОЛЕСО",
+      "row": 2,
+      "column": 2,
+      "direction": "ACROSS"
+    },
+    {
+      "word": "СОКОЛ",
+      "row": 0,
+      "column": 2,
+      "direction": "DOWN"
+    },
+    {
+      "word": "СЕЛО",
+      "row": 0,
+      "column": 4,
+      "direction": "DOWN"
+    },
+    {
+      "word": "ОСЕЛ",
+      "row": 1,
+      "column": 6,
+      "direction": "DOWN"
+    },
+    {
+      "word": "КОЛО",
+      "row": 4,
+      "column": 0,
+      "direction": "ACROSS"
+    },
+    {
+      "word": "ЛОСК",
+      "row": 1,
+      "column": 0,
+      "direction": "DOWN"
+    },
+    {
+      "word": "ОКО",
+      "row": 4,
+      "column": 1,
+      "direction": "DOWN"
+    },
+    {
+      "word": "СОК",
+      "row": 6,
+      "column": 0,
+      "direction": "ACROSS"
+    }
+  ],
+  "bonusWords": [
+    "КОЛОС",
+    "КОСО"
+  ]
+}
