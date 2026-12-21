@@ -301,5 +301,14 @@ so they cannot come back. The blocklist stays on top for the few it does accept 
 
 ## Licence
 
-Code: MIT. Word list: see above; replace it before shipping if the source you choose asks for
-attribution.
+Two licences, and they do not cover the same thing:
+
+- **The code** — Kotlin, Gradle files, the scripts in `tools/` — is MIT.
+- **`app/src/main/assets/words/uk.txt`** is an adapted work of the FrequencyWords Ukrainian list
+  and is distributed under **CC BY-SA 4.0** (<https://creativecommons.org/licenses/by-sa/4.0/>).
+  ShareAlike reaches the list, not the application that reads it, so the code stays MIT. The
+  changes made to the list are listed in [THIRD-PARTY.md](docs/THIRD-PARTY.md#what-was-changed).
+
+The LibreOffice `uk_UA` dictionary the build checks words against is MPL 1.1; those files are
+downloaded at build time, not redistributed here, and they keep their licence.
+[docs/THIRD-PARTY.md](docs/THIRD-PARTY.md) states both licences in full.
