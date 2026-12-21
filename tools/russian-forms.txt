@@ -1,0 +1,89 @@
+# Russian-only forms that must never reach the game.
+#
+# Each line is a word Russian uses where Ukrainian uses a different one. The
+# point is not to describe Russian, it is to catch a hand-written word list
+# drifting: if one of these turns up in app/src/main/assets/words/uk.txt or in
+# a level spec, the word list test fails and the generator refuses the spec.
+#
+# Deliberately NOT in this list, because they are correct Ukrainian too and
+# Russian spells them the same: КОЛЕСО, СЕЛО, СОК, ЛОСК, ВОДА, НЕБО, МОРЕ,
+# ПОЛЕ, ГОРА, ЛИСТ, ДЕРЕВО, ТРАВА, ЯГОДА, ГРУША, КНИГА, ШКОЛА, ДИВАН, РИБА,
+# СТІЛ, СІЛЬ, ХЛІБ, СНІГ, ЛІС, ВІТЕР, РІКА. Also not listed: ГОРОД, which is
+# the Ukrainian word for a vegetable garden.
+#
+# One word per line, upper case, no punctuation. Short comments are welcome.
+АКТИВНОСТЬ
+БОЛЬШОЙ
+БОТИНКИ
+БЫСТРЫЙ
+ВЕТЕР
+ВОЛК
+ВЧЕРА
+ГОРОДСКОЙ
+ДВЕРЬ
+ДЕНЬГИ
+ДЕРЕВНЯ
+ДОЖДЬ
+ЖЕНЩИНА
+ЗАЯЦ
+ЗВЕЗДА
+ЗЕРКАЛО
+КАРАНДАШ
+КАРТОШКА
+КАРТОФЕЛЬ
+КОМНАТА
+КОШКА
+КРОВАТЬ
+КРЫША
+КУРИЦА
+ЛЕС
+ЛИСИЦА
+ЛОШАДЬ
+МЕДВЕДЬ
+МОРКОВЬ
+МУЖЧИНА
+МЯСО
+НОВЫЙ
+ОБЕД
+ОВЦА
+ОГОНЬ
+ОГОРОД
+ОКНО
+ОСЕЛ
+ПЕТУХ
+ПЛАТЬЕ
+ПОТОЛОК
+ПРИВЕТ
+РАБОТА
+РЕБЁНОК
+РЕКА
+РУБАШКА
+РЫБА
+САПОГИ
+САХАР
+СВЕКЛА
+СВИНЬЯ
+СЕГОДНЯ
+СЕМЬЯ
+СНЕГ
+СОКОЛ
+СОЛНЦЕ
+СОЛЬ
+СПАСИБО
+СТАКАН
+СТАРЫЙ
+СТЕНА
+СТОЛ
+СТУЛ
+ТЕСТО
+ТЕТРАДЬ
+УЖИН
+УТКА
+ХЛЕБ
+ХОРОШО
+ЦВЕТ
+ЦВЕТОК
+ЧАСЫ
+ЧЕЛОВЕК
+ЧЕСНОК
+ЯБЛОКО

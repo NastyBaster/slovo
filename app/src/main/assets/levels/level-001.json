@@ -1,68 +1,69 @@
 {
   "id": 1,
-  "title": "Колесо",
+  "title": "Тарілка",
   "letters": [
-    "К",
-    "О",
+    "Т",
+    "А",
+    "Р",
+    "І",
     "Л",
-    "Е",
-    "С",
-    "О"
+    "К",
+    "А"
   ],
   "rows": 7,
   "columns": 8,
   "words": [
     {
-      "word": "КОЛЕСО",
+      "word": "ТАРІЛКА",
+      "row": 3,
+      "column": 0,
+      "direction": "ACROSS"
+    },
+    {
+      "word": "КАРТА",
+      "row": 0,
+      "column": 0,
+      "direction": "DOWN"
+    },
+    {
+      "word": "ЛІТАК",
       "row": 2,
-      "column": 2,
-      "direction": "ACROSS"
-    },
-    {
-      "word": "СОКОЛ",
-      "row": 0,
-      "column": 2,
+      "column": 3,
       "direction": "DOWN"
     },
     {
-      "word": "СЕЛО",
-      "row": 0,
-      "column": 4,
-      "direction": "DOWN"
-    },
-    {
-      "word": "ОСЕЛ",
+      "word": "ЛІКАР",
       "row": 1,
-      "column": 6,
+      "column": 5,
       "direction": "DOWN"
     },
     {
-      "word": "КОЛО",
-      "row": 4,
-      "column": 0,
-      "direction": "ACROSS"
-    },
-    {
-      "word": "ЛОСК",
-      "row": 1,
-      "column": 0,
-      "direction": "DOWN"
-    },
-    {
-      "word": "ОКО",
-      "row": 4,
-      "column": 1,
-      "direction": "DOWN"
-    },
-    {
-      "word": "СОК",
+      "word": "РІКА",
       "row": 6,
+      "column": 1,
+      "direction": "ACROSS"
+    },
+    {
+      "word": "КІТ",
+      "row": 0,
       "column": 0,
+      "direction": "ACROSS"
+    },
+    {
+      "word": "РАК",
+      "row": 5,
+      "column": 5,
+      "direction": "ACROSS"
+    },
+    {
+      "word": "ЛАК",
+      "row": 1,
+      "column": 5,
       "direction": "ACROSS"
     }
   ],
   "bonusWords": [
-    "КОЛОС",
-    "КОСО"
+    "КІЛ",
+    "АКТ"
   ]
 }

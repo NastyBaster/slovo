@@ -11,9 +11,13 @@ one level file, one word list, one screen.
 
 ## Status
 
-Level 1 («Колесо», the wheel of К О Л Е С О) is playable from start to finish. Eight words are on
-the board (КОЛЕСО, СОКОЛ, СЕЛО, ОСЕЛ, КОЛО, ЛОСК, ОКО, СОК) and two more count as bonuses
-(КОЛОС, КОСО).
+Level 1 («Тарілка», the wheel of Т А Р І Л К А) is playable from start to finish. Seven words are
+on the board under the anchor ТАРІЛКА (КАРТА, ЛІТАК, ЛІКАР, РІКА, КІТ, РАК, ЛАК) and two more
+count as bonuses (КІЛ, АКТ).
+
+Every word in the game is Ukrainian. The first version was not: it shipped СОКОЛ and ОСЕЛ, which
+are Russian, and a few more in the word list. That is why the word list now has a blocklist and a
+test behind it, described under "The word list".
 
 Deliberately missing, in the order they would be worth adding:
 
@@ -37,10 +41,13 @@ app/src/main/java/ua/slovo/
 app/src/main/assets/
   levels/level-001.json  a level, already laid out on its grid
   words/uk.txt           the shipped dictionary, one word per line
-app/src/test/java/ua/slovo/LevelTest.kt
+app/src/test/java/ua/slovo/
+  LevelTest.kt           the level plays, the board is consistent, the words fit the wheel
+  WordsTest.kt           no Russian-only form in the word list or on the board
 tools/
   generate_level.py      turns a small spec into a laid-out level
   level-001.spec.json    the spec level 1 is generated from
+  russian-forms.txt      Russian forms that must never reach the game
 ```
 
 `game/` and `data/` hold no Android types except the asset reader, so the rules can be tested on
@@ -90,18 +97,19 @@ Here is level 1 with two of its eight words left in, to show the shape:
 
 ### Adding a level
 
-Write a spec, run the generator, done. The generator checks that every word can be spelled from
-the wheel, searches for a legal crossword layout and keeps the most compact one it finds.
+Write a spec, run the generator, done. Before it lays anything out the generator checks every
+word: it has to be spellable from the wheel, it has to be in the shipped word list, and it must
+not be on the Russian blocklist. A spec that fails is refused with the reason, not quietly fixed.
 
 Saved as `tools/level-002.spec.json`:
 
 ```json
 {
   "id": 2,
-  "title": "Тарілка",
-  "letters": ["Т", "А", "Р", "І", "Л", "К", "А"],
-  "words": ["ТАРІЛКА", "КАРТА", "ЛІКАР", "РІКА", "КІТ"],
-  "bonusWords": ["РАК"]
+  "title": "Колесо",
+  "letters": ["К", "О", "Л", "Е", "С", "О"],
+  "words": ["КОЛЕСО", "СЕЛО", "КОЛО", "ОКО", "СОК"],
+  "bonusWords": ["ЛОСК", "КОЛОС", "КОСО"]
 }
 ```
 
@@ -115,68 +123,87 @@ Which writes, exactly:
 ```json
 {
   "id": 2,
-  "title": "Тарілка",
+  "title": "Колесо",
   "letters": [
-    "Т",
-    "А",
-    "Р",
-    "І",
-    "Л",
     "К",
-    "А"
+    "О",
+    "Л",
+    "Е",
+    "С",
+    "О"
   ],
-  "rows": 5,
-  "columns": 7,
+  "rows": 4,
+  "columns": 6,
   "words": [
     {
-      "word": "ТАРІЛКА",
-      "row": 3,
+      "word": "КОЛЕСО",
+      "row": 1,
       "column": 0,
       "direction": "ACROSS"
     },
     {
-      "word": "КАРТА",
+      "word": "СЕЛО",
       "row": 0,
-      "column": 0,
-      "direction": "DOWN"
-    },
-    {
-      "word": "РІКА",
-      "row": 0,
-      "column": 6,
-      "direction": "DOWN"
-    },
-    {
-      "word": "ЛІКАР",
-      "row": 0,
-      "column": 2,
-      "direction": "ACROSS"
-    },
-    {
-      "word": "КІТ",
-      "row": 2,
       "column": 3,
+      "direction": "DOWN"
+    },
+    {
+      "word": "КОЛО",
+      "row": 0,
+      "column": 1,
+      "direction": "DOWN"
+    },
+    {
+      "word": "ОКО",
+      "row": 3,
+      "column": 1,
+      "direction": "ACROSS"
+    },
+    {
+      "word": "СОК",
+      "row": 0,
+      "column": 5,
       "direction": "DOWN"
     }
   ],
   "bonusWords": [
-    "РАК"
+    "ЛОСК",
+    "КОЛОС",
+    "КОСО"
   ]
 }
 ```
 
-Every word there is already in `words/uk.txt`, and the wheel holds exactly the letters the words
-need: two А for КАРТА and ТАРІЛКА, one К, one Т, one І, one Р, one Л. Then open it:
-`GameAssets.level(context, 2)`. Nothing in the UI is level-specific.
+Then open it: `GameAssets.level(context, 2)`. Nothing in the UI is level-specific.
 
 ## The word list
 
-`app/src/main/assets/words/uk.txt` holds 382 common Ukrainian words, all upper case, one per line,
+`app/src/main/assets/words/uk.txt` holds 380 common Ukrainian words, all upper case, one per line,
 `#` for comments. It is a starter list, big enough for one level and honest about it: the game
 accepts a word as a bonus only if it is in this file.
 
-A full Ukrainian dictionary would come from one of these, each with its own licence to check
-before it ships in an app:
+### It is hand-written, and that is the problem
+
+The first version of this list had Russian words in it. СОКОЛ and ОСЕЛ were on the first level;
+СТАКАН, ТЕСТО, ЧЕСНОК and ОГОРОД sat in the list waiting their turn. They look like Ukrainian
+until someone reads them, which is exactly the failure mode of a list written by hand rather than
+taken from a dictionary.
+
+Two things now stand in the way of a repeat:
+
+- `tools/russian-forms.txt` lists Russian forms that must never reach the game, with a note on the
+  words that are left out of it because Ukrainian uses them too (КОЛЕСО, СЕЛО, СОК, ЛОСК, and
+  ГОРОД, which in Ukrainian is a vegetable garden).
+- `WordsTest` fails if any word in the list, or on a level, is on that blocklist. The generator
+  refuses a spec containing one, and refuses a spec containing a word that is not in the list at
+  all, so a level cannot be built out of words the game would reject.
+
+That is a net, not a dictionary. It only catches forms somebody already noticed.
+
+### What the real fix is
+
+Source the list from a Ukrainian dictionary instead of writing it, and filter it by how common
+each word actually is. Candidates, each with its own licence to check before it ships in an app:
 
 - **VESUM / dict_uk** — the morphological dictionary from the Brown University Ukrainian team,
   around 300 000 lemmas with tags, published under CC BY-SA 4.0
@@ -187,8 +214,11 @@ before it ships in an app:
   answers from. Check the terms before redistributing it inside an APK.
 - **LanguageTool's Ukrainian speller dictionary**, if a plain spelling word list is enough.
 
-Whatever the source, the file wants filtering: no abbreviations, no proper nouns, no offensive
-words, and a decision about the «ґ» and apostrophe forms.
+Size is the easy part and the least useful. A dictionary is not a game list: without a frequency
+filter the game accepts words nobody would ever guess, and the level stops being fun before it
+stops being hard. Filter by length, drop abbreviations and proper nouns, drop anything obscene,
+decide what to do about «ґ» and apostrophes, and rank what is left by how often people actually
+write it.
 
 ## Next steps
 

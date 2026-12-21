@@ -52,7 +52,7 @@ class LevelTest {
     fun `the wheel cannot spell a word with a letter it does not have`() {
         val session = GameSession(level, dictionary)
         assertFalse(session.canSpell("МОРЕ"))
-        assertFalse(session.canSpell("ООО"))
+        assertFalse(session.canSpell("ТАРІЛКАА"))
     }
 
     @Test
@@ -79,30 +79,30 @@ class LevelTest {
     @Test
     fun `a word the dictionary does not know is rejected`() {
         val session = GameSession(level, dictionary)
-        val result = session.play("КЛСО")
-        assertEquals(PlayResult.Rejected("КЛСО", Rejection.NOT_IN_WORD_LIST), result)
+        val result = session.play("КРАТ")
+        assertEquals(PlayResult.Rejected("КРАТ", Rejection.NOT_IN_WORD_LIST), result)
     }
 
     @Test
     fun `words shorter than three letters are ignored`() {
         val session = GameSession(level, dictionary)
-        assertEquals(PlayResult.TooShort, session.play("ОК"))
+        assertEquals(PlayResult.TooShort, session.play("ІК"))
     }
 
     @Test
     fun `a word already found cannot be claimed twice`() {
         val session = GameSession(level, dictionary)
-        assertTrue(session.play("СОК") is PlayResult.Accepted)
-        assertEquals(PlayResult.Rejected("СОК", Rejection.ALREADY_FOUND), session.play("СОК"))
+        assertTrue(session.play("КАРТА") is PlayResult.Accepted)
+        assertEquals(PlayResult.Rejected("КАРТА", Rejection.ALREADY_FOUND), session.play("КАРТА"))
     }
 
     @Test
     fun `a dictionary word off the board counts as a bonus`() {
         val session = GameSession(level, dictionary)
-        val result = session.play("КОЛОС")
+        val result = session.play("КІЛ")
         assertTrue(result is PlayResult.Accepted)
         assertFalse((result as PlayResult.Accepted).onBoard)
-        assertEquals(listOf("КОЛОС"), session.bonusWordsFound)
+        assertEquals(listOf("КІЛ"), session.bonusWordsFound)
         assertFalse(session.isComplete)
     }
 }
