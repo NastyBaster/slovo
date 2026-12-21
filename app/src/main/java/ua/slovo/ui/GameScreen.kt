@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -29,6 +28,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -45,20 +45,34 @@ import ua.slovo.game.Level
 import ua.slovo.game.PlayResult
 import ua.slovo.game.Rejection
 
+/** How the feedback line should read. */
+private enum class Tone { NEUTRAL, GOOD, BAD }
+
 /**
  * One level, played.
  *
  * The screen owns a [GameSession] and nothing else: the board, the wheel and the message are all
- * drawn from what the session says has been found, so the rules stay in one place.
+ * drawn from what the session says has been found, so the rules stay in one place. Every colour
+ * comes from [Palette], which `ContrastTest` measures.
+ *
+ * @param initialWords words to have already found, for previews and renders. Empty in the app.
  */
 @Composable
-fun GameScreen(level: Level, dictionary: Set<String>, modifier: Modifier = Modifier) {
-    val session = remember(level, dictionary) { GameSession(level, dictionary) }
+fun GameScreen(
+    level: Level,
+    dictionary: Set<String>,
+    modifier: Modifier = Modifier,
+    initialWords: List<String> = emptyList(),
+) {
+    val session = remember(level, dictionary) {
+        GameSession(level, dictionary).also { session -> initialWords.forEach { session.play(it) } }
+    }
     val board = remember(level) { Board.from(level) }
-    var found by remember(level) { mutableStateOf<List<String>>(emptyList()) }
-    var bonus by remember(level) { mutableStateOf<List<String>>(emptyList()) }
+    var found by remember(level) { mutableStateOf(session.foundWords) }
+    var bonus by remember(level) { mutableStateOf(session.bonusWordsFound) }
     var message by remember(level) { mutableStateOf("Проведи пальцем по літерах") }
-    var finished by remember(level) { mutableStateOf(false) }
+    var tone by remember(level) { mutableStateOf(Tone.NEUTRAL) }
+    var finished by remember(level) { mutableStateOf(session.isComplete) }
     val selection = remember(level) { mutableStateListOf<Int>() }
     val shake = remember(level) { Animatable(0f) }
     val scope = rememberCoroutineScope()
@@ -76,6 +90,7 @@ fun GameScreen(level: Level, dictionary: Set<String>, modifier: Modifier = Modif
                 } else {
                     "${result.word} — бонусне слово"
                 }
+                tone = Tone.GOOD
                 finished = session.isComplete
             }
 
@@ -85,6 +100,7 @@ fun GameScreen(level: Level, dictionary: Set<String>, modifier: Modifier = Modif
                     Rejection.NOT_IN_WHEEL -> "«${result.word}» не з цих літер"
                     Rejection.NOT_IN_WORD_LIST -> "«${result.word}» немає в словнику"
                 }
+                tone = Tone.BAD
                 scope.launch {
                     shake.animateTo(10f, tween(60))
                     shake.animateTo(-10f, tween(60))
@@ -92,13 +108,17 @@ fun GameScreen(level: Level, dictionary: Set<String>, modifier: Modifier = Modif
                 }
             }
 
-            PlayResult.TooShort -> message = "Найкоротше слово — ${GameSession.MIN_WORD_LENGTH} літери"
+            PlayResult.TooShort -> {
+                message = "Найкоротше слово — ${GameSession.MIN_WORD_LENGTH} літери"
+                tone = Tone.BAD
+            }
         }
     }
 
     Column(
         modifier = modifier
             .fillMaxSize()
+            .background(Color(Palette.Background))
             .padding(horizontal = 16.dp, vertical = 12.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
@@ -120,11 +140,11 @@ fun GameScreen(level: Level, dictionary: Set<String>, modifier: Modifier = Modif
         )
         Text(
             text = selection.joinToString("") { level.letters[it] },
-            fontSize = 24.sp,
-            fontWeight = FontWeight.SemiBold,
-            color = MaterialTheme.colorScheme.primary,
+            fontSize = 26.sp,
+            fontWeight = FontWeight.Bold,
+            color = Color(Palette.Accent),
             textAlign = TextAlign.Center,
-            modifier = Modifier.height(32.dp),
+            modifier = Modifier.height(34.dp),
         )
         LetterWheel(
             letters = level.letters,
@@ -138,13 +158,20 @@ fun GameScreen(level: Level, dictionary: Set<String>, modifier: Modifier = Modif
             onRelease = { submit() },
             modifier = Modifier
                 .fillMaxWidth()
-                .height(280.dp)
+                .height(268.dp)
                 .padding(top = 8.dp),
         )
         Text(
             text = message,
-            fontSize = 14.sp,
-            color = MaterialTheme.colorScheme.onSurface,
+            fontSize = 15.sp,
+            fontWeight = FontWeight.Medium,
+            color = Color(
+                when (tone) {
+                    Tone.GOOD -> Palette.Accent
+                    Tone.BAD -> Palette.Warning
+                    Tone.NEUTRAL -> Palette.Muted
+                },
+            ),
             textAlign = TextAlign.Center,
             modifier = Modifier
                 .fillMaxWidth()
@@ -156,11 +183,17 @@ fun GameScreen(level: Level, dictionary: Set<String>, modifier: Modifier = Modif
 @Composable
 private fun Header(title: String, found: Int, total: Int, bonus: Int, finished: Boolean) {
     Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
-        Text(text = title, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+        Text(
+            text = title,
+            fontSize = 22.sp,
+            fontWeight = FontWeight.Bold,
+            color = Color(Palette.OnBackground),
+        )
         Text(
             text = if (finished) "Рівень пройдено" else "$found з $total слів · бонусних: $bonus",
-            fontSize = 13.sp,
-            color = MaterialTheme.colorScheme.primary,
+            fontSize = 14.sp,
+            fontWeight = FontWeight.Medium,
+            color = Color(Palette.Accent),
         )
     }
 }
@@ -188,25 +221,24 @@ private fun BoardView(level: Level, board: Board, found: List<String>, modifier:
                                     modifier = Modifier
                                         .fillMaxSize()
                                         .background(
-                                            color = if (shown) {
-                                                MaterialTheme.colorScheme.secondary.copy(alpha = 0.35f)
-                                            } else {
-                                                MaterialTheme.colorScheme.surface
-                                            },
-                                            shape = RoundedCornerShape(6.dp),
+                                            color = Color(
+                                                if (shown) Palette.CellPlaced else Palette.CellEmpty,
+                                            ),
+                                            shape = RoundedCornerShape(7.dp),
                                         )
                                         .border(
-                                            width = 1.dp,
-                                            color = MaterialTheme.colorScheme.primary.copy(alpha = 0.2f),
-                                            shape = RoundedCornerShape(6.dp),
+                                            width = if (shown) 0.dp else 1.dp,
+                                            color = Color(Palette.CellEmptyBorder),
+                                            shape = RoundedCornerShape(7.dp),
                                         ),
                                     contentAlignment = Alignment.Center,
                                 ) {
                                     if (shown) {
                                         Text(
                                             text = letter,
-                                            fontSize = 16.sp,
-                                            fontWeight = FontWeight.SemiBold,
+                                            fontSize = 20.sp,
+                                            fontWeight = FontWeight.Bold,
+                                            color = Color(Palette.OnCellPlaced),
                                         )
                                     }
                                 }
@@ -236,7 +268,7 @@ private fun LetterWheel(
 ) {
     BoxWithConstraints(modifier, contentAlignment = Alignment.Center) {
         val diameter = minOf(maxWidth, maxHeight)
-        val key = diameter / 4.2f
+        val key = diameter / 4.0f
         val radius = diameter / 2 - key / 2
         val centers = remember(diameter, letters.size) {
             List(letters.size) { index ->
@@ -290,29 +322,23 @@ private fun LetterWheel(
                         )
                         .size(key)
                         .background(
-                            color = if (chosen) {
-                                MaterialTheme.colorScheme.primary
-                            } else {
-                                MaterialTheme.colorScheme.surface
-                            },
+                            color = Color(if (chosen) Palette.SelectedKey else Palette.Key),
                             shape = CircleShape,
                         )
                         .border(
-                            width = 1.dp,
-                            color = MaterialTheme.colorScheme.primary.copy(alpha = 0.25f),
+                            width = 2.dp,
+                            color = Color(
+                                if (chosen) Palette.SelectedKey else Palette.KeyBorder,
+                            ),
                             shape = CircleShape,
                         ),
                     contentAlignment = Alignment.Center,
                 ) {
                     Text(
                         text = letters[index],
-                        fontSize = 22.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        color = if (chosen) {
-                            MaterialTheme.colorScheme.onPrimary
-                        } else {
-                            MaterialTheme.colorScheme.onSurface
-                        },
+                        fontSize = 28.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = Color(if (chosen) Palette.OnSelectedKey else Palette.OnKey),
                     )
                 }
             }

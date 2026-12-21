@@ -55,6 +55,34 @@ tools/
 the JVM with plain JUnit. `ui/` holds no rules at all: it asks a `GameSession` what a swiped word
 means and draws the answer.
 
+## Theme and contrast
+
+The screen is dark on purpose: `ui/Palette.kt` holds every colour as a plain ARGB value, and
+`ContrastTest` measures each pair against WCAG instead of anyone judging it by eye. The numbers
+below are printed by that test, so they cannot drift away from what ships.
+
+| pair | ratio | needs |
+| --- | --- | --- |
+| letter on a wheel key | 5.46 : 1 | 4.5 |
+| wheel key against the page | 3.23 : 1 | 3.0 |
+| selected key letter | 10.65 : 1 | 4.5 |
+| selected key against the page | 11.30 : 1 | 3.0 |
+| letter in a filled square | 10.65 : 1 | 4.5 |
+| filled square against an empty one | 8.46 : 1 | 3.0 |
+| empty square against the page | 1.34 : 1 | 1.2 |
+| title and letters | 17.61 : 1 | 4.5 |
+| progress line and the word being spelled | 11.85 : 1 | 4.5 |
+| message line | 10.66 : 1 | 4.5 |
+| rejected word | 11.09 : 1 | 4.5 |
+
+One row is deliberately under 3:1. An empty square is not a control, so it does not need to stand
+off the page; it needs to be quiet and still visible, and to be told apart from a filled square,
+which it is at 8.46:1. Everything a player reads or presses is at or above the 4.5:1 and 3:1 marks.
+
+`RenderTest` renders the real screen with Paparazzi into
+`app/build/reports/paparazzi/debug/images/`, which is how the layout gets looked at without a
+device.
+
 ## Building
 
 ```bash
