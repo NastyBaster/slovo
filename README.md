@@ -62,6 +62,8 @@ A level is JSON, and the board is explicit: every word carries its first letter'
 direction. The grid itself is not stored; it is derived by writing the words down, and a level
 whose words disagree about a shared square fails the moment it is opened.
 
+Here is level 1 with two of its eight words left in, to show the shape:
+
 ```json
 {
   "id": 1,
@@ -91,20 +93,81 @@ whose words disagree about a shared square fails the moment it is opened.
 Write a spec, run the generator, done. The generator checks that every word can be spelled from
 the wheel, searches for a legal crossword layout and keeps the most compact one it finds.
 
-```bash
-# tools/level-002.spec.json
+Saved as `tools/level-002.spec.json`:
+
+```json
 {
   "id": 2,
-  "title": "Море",
-  "letters": ["М", "О", "Р", "Е", "В", "О"],
-  "words": ["МОРЕ", "ВОВК", "РОВО", "МОР", "ВОРОН"]
+  "title": "Тарілка",
+  "letters": ["Т", "А", "Р", "І", "Л", "К", "А"],
+  "words": ["ТАРІЛКА", "КАРТА", "ЛІКАР", "РІКА", "КІТ"],
+  "bonusWords": ["РАК"]
 }
+```
 
+```bash
 python3 tools/generate_level.py tools/level-002.spec.json \
     > app/src/main/assets/levels/level-002.json
 ```
 
-Then open it: `GameAssets.level(context, 2)`. Nothing in the UI is level-specific.
+Which writes, exactly:
+
+```json
+{
+  "id": 2,
+  "title": "Тарілка",
+  "letters": [
+    "Т",
+    "А",
+    "Р",
+    "І",
+    "Л",
+    "К",
+    "А"
+  ],
+  "rows": 5,
+  "columns": 7,
+  "words": [
+    {
+      "word": "ТАРІЛКА",
+      "row": 3,
+      "column": 0,
+      "direction": "ACROSS"
+    },
+    {
+      "word": "КАРТА",
+      "row": 0,
+      "column": 0,
+      "direction": "DOWN"
+    },
+    {
+      "word": "РІКА",
+      "row": 0,
+      "column": 6,
+      "direction": "DOWN"
+    },
+    {
+      "word": "ЛІКАР",
+      "row": 0,
+      "column": 2,
+      "direction": "ACROSS"
+    },
+    {
+      "word": "КІТ",
+      "row": 2,
+      "column": 3,
+      "direction": "DOWN"
+    }
+  ],
+  "bonusWords": [
+    "РАК"
+  ]
+}
+```
+
+Every word there is already in `words/uk.txt`, and the wheel holds exactly the letters the words
+need: two А for КАРТА and ТАРІЛКА, one К, one Т, one І, one Р, one Л. Then open it:
+`GameAssets.level(context, 2)`. Nothing in the UI is level-specific.
 
 ## The word list
 
