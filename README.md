@@ -108,7 +108,7 @@ Then open it: `GameAssets.level(context, 2)`. Nothing in the UI is level-specifi
 
 ## The word list
 
-`app/src/main/assets/words/uk.txt` holds 380 common Ukrainian words, all upper case, one per line,
+`app/src/main/assets/words/uk.txt` holds 382 common Ukrainian words, all upper case, one per line,
 `#` for comments. It is a starter list, big enough for one level and honest about it: the game
 accepts a word as a bonus only if it is in this file.
 
