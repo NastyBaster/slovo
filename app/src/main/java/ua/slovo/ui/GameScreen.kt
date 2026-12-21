@@ -44,6 +44,7 @@ import ua.slovo.game.GameSession
 import ua.slovo.game.Level
 import ua.slovo.game.PlayResult
 import ua.slovo.game.Rejection
+import ua.slovo.game.Swipe
 
 /** How the feedback line should read. */
 private enum class Tone { NEUTRAL, GOOD, BAD }
@@ -154,7 +155,13 @@ fun GameScreen(
                 selection.clear()
                 selection.add(index)
             },
-            onExtend = { index -> if (selection.lastOrNull() != index) selection.add(index) },
+            onExtend = { index ->
+                val path = Swipe.extend(selection.toList(), index)
+                if (path != selection.toList()) {
+                    selection.clear()
+                    selection.addAll(path)
+                }
+            },
             onRelease = { submit() },
             modifier = Modifier
                 .fillMaxWidth()
