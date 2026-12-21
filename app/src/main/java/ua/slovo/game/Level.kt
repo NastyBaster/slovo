@@ -37,9 +37,19 @@ data class Level(
     val boardWords: List<String> get() = words.map { it.word }
 }
 
+/** One entry of `assets/levels/index.json`. */
+@Serializable
+data class LevelRef(val id: Int, val title: String)
+
+@Serializable
+data class LevelIndex(val levels: List<LevelRef>)
+
 object Levels {
     private val json = Json { ignoreUnknownKeys = true }
 
     /** Reads a level from its JSON text. Throws if the file is malformed. */
     fun parse(text: String): Level = json.decodeFromString(Level.serializer(), text)
+
+    /** Reads the list of levels the app ships, in playing order. */
+    fun parseIndex(text: String): LevelIndex = json.decodeFromString(LevelIndex.serializer(), text)
 }

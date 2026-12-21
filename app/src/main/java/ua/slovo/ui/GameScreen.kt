@@ -10,15 +10,23 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
@@ -58,6 +66,8 @@ private enum class Tone { NEUTRAL, GOOD, BAD }
  * drawn from what the session says has been found, so the rules stay in one place. Every colour
  * comes from [Palette], which `ContrastTest` measures.
  *
+ * @param aboutText licence and attribution, shown from the corner of the header.
+ * @param onNextLevel what to do when the level is finished, or null on the last level.
  * @param initialWords words to have already found, for previews and renders. Empty in the app.
  * @param initialSelection letters to have already picked, for previews and renders.
  */
@@ -66,6 +76,8 @@ fun GameScreen(
     level: Level,
     dictionary: Set<String>,
     modifier: Modifier = Modifier,
+    aboutText: String = "",
+    onNextLevel: (() -> Unit)? = null,
     initialWords: List<String> = emptyList(),
     initialSelection: List<Int> = emptyList(),
 ) {
@@ -81,6 +93,7 @@ fun GameScreen(
     val selection = remember(level) {
         mutableStateListOf<Int>().also { it.addAll(initialSelection) }
     }
+    var showAbout by remember { mutableStateOf(false) }
     val shake = remember(level) { Animatable(0f) }
     val scope = rememberCoroutineScope()
 
@@ -149,6 +162,7 @@ fun GameScreen(
                 total = session.boardWordCount,
                 bonus = bonus.size,
                 finished = finished,
+                onAbout = { showAbout = true },
             )
             BoardView(
                 level = level,
@@ -185,40 +199,91 @@ fun GameScreen(
                 onRelease = { submit() },
                 modifier = Modifier.size(wheelSize),
             )
-            Text(
-                text = message,
-                fontSize = 15.sp,
-                fontWeight = FontWeight.Medium,
-                color = Color(
-                    when (tone) {
-                        Tone.GOOD -> Palette.Accent
-                        Tone.BAD -> Palette.Warning
-                        Tone.NEUTRAL -> Palette.Muted
-                    },
-                ),
-                textAlign = TextAlign.Center,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = 12.dp),
+            if (finished && onNextLevel != null) {
+                Button(
+                    onClick = onNextLevel,
+                    modifier = Modifier
+                        .padding(top = 10.dp)
+                        .height(44.dp),
+                ) {
+                    Text(text = "Далі", fontSize = 17.sp, fontWeight = FontWeight.Bold)
+                }
+            } else {
+                Text(
+                    text = message,
+                    fontSize = 15.sp,
+                    fontWeight = FontWeight.Medium,
+                    color = Color(
+                        when (tone) {
+                            Tone.GOOD -> Palette.Accent
+                            Tone.BAD -> Palette.Warning
+                            Tone.NEUTRAL -> Palette.Muted
+                        },
+                    ),
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 12.dp),
+                )
+            }
+        }
+
+        if (showAbout) {
+            AlertDialog(
+                onDismissRequest = { showAbout = false },
+                confirmButton = {
+                    TextButton(onClick = { showAbout = false }) {
+                        Text(text = "Гаразд")
+                    }
+                },
+                title = { Text(text = "Про гру") },
+                text = {
+                    Text(
+                        text = aboutText,
+                        fontSize = 13.sp,
+                        modifier = Modifier.verticalScroll(rememberScrollState()),
+                    )
+                },
             )
         }
     }
 }
 
 @Composable
-private fun Header(title: String, found: Int, total: Int, bonus: Int, finished: Boolean) {
-    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
+private fun Header(
+    title: String,
+    found: Int,
+    total: Int,
+    bonus: Int,
+    finished: Boolean,
+    onAbout: () -> Unit,
+) {
+    Box(modifier = Modifier.fillMaxWidth()) {
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Text(
+                text = title,
+                fontSize = 22.sp,
+                fontWeight = FontWeight.Bold,
+                color = Color(Palette.OnBackground),
+            )
+            Text(
+                text = if (finished) "Рівень пройдено" else "$found з $total слів · бонусних: $bonus",
+                fontSize = 14.sp,
+                fontWeight = FontWeight.Medium,
+                color = Color(Palette.Accent),
+            )
+        }
         Text(
-            text = title,
-            fontSize = 22.sp,
-            fontWeight = FontWeight.Bold,
-            color = Color(Palette.OnBackground),
-        )
-        Text(
-            text = if (finished) "Рівень пройдено" else "$found з $total слів · бонусних: $bonus",
-            fontSize = 14.sp,
-            fontWeight = FontWeight.Medium,
-            color = Color(Palette.Accent),
+            text = "ⓘ",
+            fontSize = 18.sp,
+            color = Color(Palette.Muted),
+            modifier = Modifier
+                .align(Alignment.CenterEnd)
+                .clickable(onClick = onAbout)
+                .padding(8.dp),
         )
     }
 }

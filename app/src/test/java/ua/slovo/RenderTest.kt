@@ -29,6 +29,21 @@ class RenderTest {
         .toSet()
 
     @Test
+    fun secondLevelFinishedShowsTheNextButton() {
+        val second = Levels.parse(File("src/main/assets/levels/level-002.json").readText())
+        paparazzi.snapshot(name = "game-screen-next") {
+            SlovoTheme {
+                GameScreen(
+                    level = second,
+                    dictionary = dictionary,
+                    initialWords = second.words.map { it.word },
+                    onNextLevel = {},
+                )
+            }
+        }
+    }
+
+    @Test
     fun gameScreenWithATrail() {
         paparazzi.snapshot(name = "game-screen-trail") {
             SlovoTheme {

@@ -39,11 +39,17 @@ class WordsTest {
     @Test
     fun `every level word is Ukrainian and in the word list`() {
         val dictionary = words.toSet()
-        val level = Levels.parse(File("src/main/assets/levels/level-001.json").readText())
-        val levelWords = level.words.map { it.word } + level.bonusWords
-        for (word in levelWords) {
-            assertTrue("$word is a Russian-only form", word !in blocked)
-            assertTrue("$word is missing from uk.txt", word in dictionary)
+        val levels = File("src/main/assets/levels").listFiles()
+            .orEmpty()
+            .filter { it.name.startsWith("level-") }
+        assertTrue("no level files", levels.isNotEmpty())
+        for (file in levels) {
+            val level = Levels.parse(file.readText())
+            val levelWords = level.words.map { it.word } + level.bonusWords
+            for (word in levelWords) {
+                assertTrue("$word is a Russian-only form", word !in blocked)
+                assertTrue("$word is missing from uk.txt", word in dictionary)
+            }
         }
     }
 }

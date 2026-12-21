@@ -1,0 +1,77 @@
+{
+  "id": 2,
+  "title": "Звичайно",
+  "letters": [
+    "З",
+    "В",
+    "И",
+    "Ч",
+    "А",
+    "Й",
+    "Н",
+    "О"
+  ],
+  "rows": 8,
+  "columns": 9,
+  "words": [
+    {
+      "word": "ЗВИЧАЙНО",
+      "row": 5,
+      "column": 1,
+      "direction": "ACROSS"
+    },
+    {
+      "word": "НОВИЙ",
+      "row": 3,
+      "column": 2,
+      "direction": "DOWN"
+    },
+    {
+      "word": "ВОНИ",
+      "row": 3,
+      "column": 7,
+      "direction": "DOWN"
+    },
+    {
+      "word": "ВОНА",
+      "row": 3,
+      "column": 0,
+      "direction": "ACROSS"
+    },
+    {
+      "word": "ЗНАВ",
+      "row": 0,
+      "column": 0,
+      "direction": "DOWN"
+    },
+    {
+      "word": "НОВА",
+      "row": 0,
+      "column": 3,
+      "direction": "DOWN"
+    },
+    {
+      "word": "ВИНА",
+      "row": 2,
+      "column": 3,
+      "direction": "ACROSS"
+    },
+    {
+      "word": "ВИНО",
+      "row": 0,
+      "column": 5,
+      "direction": "DOWN"
+    },
+    {
+      "word": "ВНИЗ",
+      "row": 0,
+      "column": 5,
+      "direction": "ACROSS"
+    }
+  ],
+  "bonusWords": [
+    "ЧАН",
+    "ЧАЙ",
+    "ЗНОВ"
+  ]
+}

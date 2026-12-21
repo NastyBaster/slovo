@@ -1,0 +1,16 @@
+Слово — українська словесна гра.
+
+Слова взяті з двох джерел, обидва вільні для використання в застосунку, який можна продавати:
+
+Словник
+LibreOffice Ukrainian spelling dictionary (uk_UA), ліцензія MPL 1.1.
+Побудований на dict_uk (ВЕСУМ) Андрія Рисіна.
+https://github.com/LibreOffice/dictionaries
+
+Частотність
+FrequencyWords, український список uk_50k, ліцензія CC BY-SA 4.0.
+Походить з OpenSubtitles2018.
+https://github.com/hermitdave/FrequencyWords
+
+Список у застосунку згенеровано з цих двох джерел скриптом tools/build_words.py:
+слово потрапляє в гру, якщо словник його знає і люди його справді вживають.
